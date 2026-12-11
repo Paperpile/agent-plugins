@@ -1,6 +1,6 @@
 ---
 name: auto-highlight-papers
-description: Go through a set of papers for a stated focus area and mark the key passages as PDF highlights in the user's Paperpile library, so they are bookmarked for deeper reading. Also the reference for getting at a paper's text at all — full-text search, get_text_content, or downloading PDFs with the Paperpile CLI. Use when the user wants papers gone through for a topic, or asks for the text, the PDF, or a local copy of a paper.
+description: Go through a set of papers for a stated focus area and mark the key passages as PDF highlights in the user's Paperpile library, so they are bookmarked for deeper reading. Also the reference for getting at a paper's text at all — full-text search, get_text_content, get_page_images, or downloading files with download_reference_files or the Paperpile CLI. Use when the user wants papers gone through for a topic, or asks for the text, the PDF, or a local copy of a paper.
 ---
 
 # Auto-highlight papers
@@ -64,17 +64,21 @@ document with no extractable text.
 
 ### Analyzing the full text of a reference
 
-**Search before you read.** Call `search_library` with the citekey and two or three phrasings of what
-you want, in the words the paper would use. Five queries run in parallel in one call.
+**Search before you read.** Call `search_library` with two or three phrasings in the words the paper
+would actually use, then pass matching hits to `get_text_content` with widened byte bounds (a few
+hundred bytes on each side) — the surrounding sentence can reverse a snippet's meaning.
 
-A `fulltext` hit carries `snippet`, `pageNumber` and `fileId` — what a Paperpile PDF link,
-`highlight_text` and `get_text_content` all take.
+Use `get_page_images` when tables, figures, scans or page layout carry evidence the extracted text misses.
+Request the relevant physical PDF pages using the same `file_id` and `library_id`. Start with `MEDIUM`; use
+`LARGE` for small labels, and follow the text continuation note if output is truncated. When the user or your
+workflow needs files on disk (for cropping, local scripts, or archiving), use `get_page_images` with
+`output_format="DOWNLOAD"` for page JPEGs or `download_reference_files` for PDFs, Markdown, BibTeX, and
+supplementary attachments. For dedicated figure work — cropping figures or sub-panels, building figure galleries,
+digitizing plots, or picking representative figures across papers — load the `analyze-paper-figures` skill.
 
-**Read around the hit before relying on it.** The surrounding sentence can reverse a snippet's meaning,
-so fetch an expanded region around the snippet (start with a few hundred bytes on each side) to gain more context. Take the `pageNumber` and `charOffsets` from a search result and pass to `get_text_content` as `{ page, start, end }`. Clamp the widened `start` at zero; a negative `start` is rejected.
-
-Read a paper front to back only when that is the job, or when search comes up empty: no extractable
-text, or an answer spread across a whole section.
+Read a paper front to back only when that is the job, or when search comes up empty (no extractable
+text, or an answer spread across a whole section). If a library reference has no PDF attached yet, call
+`find_pdfs_for_references` before giving up on full text.
 
 ### Leaving a highlight
 
@@ -87,3 +91,7 @@ note is a sentence they have to re-derive.
 
 A passage that crosses a page boundary comes back as one note per page. That is expected, not a
 duplicate.
+
+## Feedback
+
+We welcome feedback on Paperpile's tools and skills. To report a bug, friction in a workflow, a feature request, or something that worked well, use the `send_paperpile_feedback` tool — or humans can email support@paperpile.com directly.

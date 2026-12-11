@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "paperpile",
+  "version": "0.3.0",
+  "description": "Search the academic literature, save papers to your Paperpile library, read and annotate their full text, and keep the library organised.",
+  "author": {
+    "name": "Paperpile",
+    "email": "support@paperpile.com",
+    "url": "https://paperpile.com"
+  },
+  "homepage": "https://paperpile.com",
+  "keywords": ["research", "literature", "papers", "citations", "science"],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/welcome/SKILL.md",
+      "interface": {
+        "displayName": "Paperpile",
+        "shortDescription": "Find, read and organize papers",
+        "longDescription": "Search the academic literature, save papers to your Paperpile library, read and annotate their full text, and keep the library organised.",
+        "developerName": "Paperpile",
+        "category": "Education & Research",
+        "capabilities": ["Interactive", "Read", "Write"],
+        "websiteURL": "https://paperpile.com",
+        "supportURL": "https://paperpile.com/help/",
+        "privacyPolicyURL": "https://paperpile.com/privacy/",
+        "termsOfServiceURL": "https://paperpile.com/tos/",
+        "brandColor": "#29598C",
+        "brandColorDark": "#5B8FC9",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png",
+        "defaultPrompt": [
+          "Give me an overview of how I can use Paperpile to find, organize, and analyze papers for my research.",
+          "Compare the methods and key findings across the three most recently added papers in my library.",
+          "Can you find a few papers published recently that might be interesting to me, based on my library or research field?"
+        ]
+      }
+    }
+  }
+}

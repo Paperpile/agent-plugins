@@ -24,24 +24,26 @@ codex mcp login paperpile
 
 ## Antigravity
 
-Antigravity has no marketplace, so the plugin is a folder you place yourself:
+From the terminal:
 
 ```bash
-curl -fsSL https://github.com/Paperpile/agent-plugins/releases/latest/download/antigravity.tar.gz \
-  | tar -xz -C ~/.gemini/config/plugins
+agy plugin install https://github.com/Paperpile/agent-plugins/tree/main/antigravity
 ```
 
-Restart Antigravity, then run any Paperpile tool and complete the browser sign-in it opens. Re-running
-the same command updates the plugin.
+Or in the Antigravity app, open **Customizations → Plugins**, choose **+ Install from URL**, and enter
+`https://github.com/Paperpile/agent-plugins/tree/main/antigravity`.
+
+Then run any Paperpile tool and complete the browser sign-in it opens.
 
 ## What you get
 
-Eight workflows — finding papers, reading their full text, answering questions from them, extracting
-tables, writing surveys, translating, and organising a library — plus the Paperpile MCP tools for
-anything the workflows do not cover.
+Workflows for finding papers, searching and reading full-text PDFs, highlighting key passages,
+extracting comparison tables, writing literature surveys, translating papers, scheduling recurring
+searches, and organising your library — plus the Paperpile MCP tools for anything the workflows do not
+cover.
 
 You need a Paperpile account. The plugin signs in through your browser; no API key to paste.
 
 ---
 
-Version 0.2.1 · REST `https://api.paperpile.com` · MCP `https://mcp.paperpile.com`
+Version 0.3.0 · REST `https://api.paperpile.com` · MCP `https://mcp.paperpile.com`

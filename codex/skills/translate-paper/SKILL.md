@@ -25,8 +25,8 @@ that.
 
 ## 2. Get the text
 
-Translation needs the whole document as a file, so this is the case for downloading rather than reading
-through the MCP tools. See the `auto-highlight-papers` skill:
+If you have a local shell with the Paperpile CLI available, downloading the full document as a file is
+best for long translations:
 
 ```bash
 paperpile files download --citekey [citekey] --to ./papers
@@ -34,16 +34,22 @@ paperpile files download --citekey [citekey] --to ./papers
 
 `paper.md` in the reference's folder is the source text.
 
-If the paper has no PDF, say so. A PDF on the user's disk can be attached with
+On hosted or chat-only surfaces where the CLI is not available, read the paper's pages through
+`get_text_content` in page batches (`ranges`), writing `paper.md` into the working directory if a
+sandbox filesystem is available, or translating section by section directly in the conversation.
+
+If the paper has no PDF, try `find_pdfs_for_references` first to trigger a PDF crawl. If no PDF is
+found, say so. When the CLI is available, a PDF on the user's disk can be attached with
 `paperpile files upload <path> --reference-id <id> --primary`; otherwise they attach it themselves
-from the Paperpile app or the browser extension. Either way the download works on the next attempt.
+from the Paperpile app or the browser extension.
 
 ## 3. Plan the translation
 
-Run one subagent over the whole document to produce two things before any translating starts: a glossary
-of the domain terms, and a split of the paper into segments.
+Prepare a glossary of the domain terms and a split of the paper into segments before any translating
+starts. If the current surface provides subagents, run one subagent over the whole document to produce
+these; otherwise create the glossary and segmentation directly in this conversation.
 
-Codex does not fan out on its own — say how many agents to spawn, how the work splits between them, that you will wait for all of them, and what each should return. The session caps concurrent agent threads, so keep a fan-out to about ten and let the rest follow behind it.
+When the current surface provides subagents, it does not fan out on its own — say how many agents to spawn, how the work splits between them, that you will wait for all of them, and what each should return. Keep concurrent subagents to about ten and let the rest follow behind. If the current surface has no subagent tool, run the per-item steps sequentially in the main conversation.
 
 - Give each one the prompt below with the bracketed values filled in, and nothing else. It should not load other skills.
 
@@ -52,16 +58,17 @@ across a long paper, which is the failure a reader notices first.
 
 ## 4. Translate the segments in parallel
 
-One subagent per segment, each writing `segment-1.md`, `segment-2.md` and so on to the working
-directory.
+If subagents are available, run one subagent per segment, each writing `segment-1.md`, `segment-2.md`
+and so on to the working directory. Otherwise translate the segments sequentially in the main
+conversation.
 
 ## 5. Assemble
 
-Concatenate the segments in order into `[author][year]-[language code].md`, delete the per-segment
-files, and tell the user they were scratch.
-
-Summarise what happened — how the paper was split, anything the translation had to drop — and show the
-first few lines. Then offer other formats: PDF, LaTeX, or whatever the user needs.
+When working with files, concatenate the segments in order into `[author][year]-[language code].md`,
+delete the per-segment files, tell the user they were scratch, summarise how the paper was split and
+anything the translation had to drop, and show the first few lines. When translating directly in the
+conversation without a filesystem, present the complete assembled translation inline followed by the
+same brief summary. Either way, offer other formats: PDF, LaTeX, or whatever the user needs.
 
 <Begin: planning subagent prompt>
 You are part of Paperpile's research skills. Read one paper in full and prepare it for translation.
@@ -145,3 +152,7 @@ Glossary:
 
 [glossary]
 <End: translation subagent prompt>
+
+## Feedback
+
+We welcome feedback on Paperpile's tools and skills. To report a bug, friction in a workflow, a feature request, or something that worked well, use the `send_paperpile_feedback` tool — or humans can email support@paperpile.com directly.

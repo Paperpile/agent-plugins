@@ -31,33 +31,41 @@ If this skill is invoked with no further instruction, do not guess at a task. Br
 
 ## Shared libraries
 
-Every library tool works on the personal library unless told otherwise. When the user means a shared
-one — "the lab's library", "our group's folder" — call `get_libraries` first and pass the id it returns
-as `library_id` to `search_library`, `get_references_from_library`, `get_text_content`,
-`highlight_text`, `save_to_library`, `update_references` or `update_collections`. The catalog tools
-search the literature rather than a library and take no `library_id` at all.
-
-`get_collections_from_library` is the exception that already spans them: it returns folders and labels
-from every shared library you can reach, unless you set `include_shared_libraries: false`.
+Library tools target the personal library by default. When the user means a shared library ("the lab's
+library", "our group's folder"), call `get_libraries` first and pass the returned `library_id` to
+subsequent library calls. (`get_collections_from_library` already includes accessible shared libraries
+by default; literature catalog tools take no `library_id`.)
 
 ## Reference formatting
 
 Whenever you present a paper to the user, use this four-line block. It is the format Paperpile users recognise, and it stays scannable in a terminal.
 
+For a paper in the user's Paperpile library:
+
 ```
-**Title**
-Author1 LN, Author2 LN, Author3 LN
-*Journal Abbrev* · Year · Article type · N,NNN citations
-[Canonical link] · [View PDF link]
+**Title**\
+Author1 LN, Author2 LN, Author3 LN\
+*Journal Abbrev* · Year · Article type\
+[DOI] · [View in library] · [View PDF]
+```
+
+For an external catalog result (not in the user's library):
+
+```
+**Title**\
+Author1 LN, Author2 LN, Author3 LN\
+*Journal Abbrev* · Year · Article type · N,NNN citations\
+https://doi.org/10.1000/xyz123
 ```
 
 - **Title** — the full canonical title, bold.
 - **Authors** — `Last F` or `Last FM`, no periods, comma separated. Show all of them up to five; beyond that show the first three, then `... N more ...`, then the last two. Consortium and working-group names are never abbreviated.
-- **Metadata** — journal in italics using its NLM abbreviation (single-word titles are never abbreviated: *Nature*, *Science*, *Cell*, *eLife*), then year, then article type (`Journal article`, `Review`, `Preprint`, `Book chapter`), then the citation count with a thousands separator. Separate the fields with ` · `. Omit any field you do not have rather than guessing it — never print `0` or `N/A`. The article type comes from the reference's `type`: library results carry it in `MARKDOWN`, catalog results only in `JSON`.
-- **Canonical link** — A link to the canonical publisher or preprint URL. Prefer the `https://doi.org/...` DOI link if available; otherwise, a preprint or PubMed link is acceptable. Use a Markdown link, with the anchor text one of the following: Website, PubMed, arXiv.
-- **View PDF link** - For references in the user's Paperpile library with a main article PDF, include a PDF viewer link with the format `https://app.paperpile.com/view/?id=[file_id]`, where file_id is the Paperpile file ID. Make a `get_references_from_library` call with the citekey to get full metadata if the article PDF status is not known.
-
-the canonical `https://doi.org/…` URL as a Markdown link. An arXiv preprint from the last three months may not have reached the DOI resolver yet; use its `https://arxiv.org/abs/…` URL instead. Drop the line if there is neither.
+- **Metadata** — journal in italics using its NLM abbreviation (single-word titles are never abbreviated: *Nature*, *Science*, *Cell*, *eLife*), then year, then article type (`Journal article`, `Review`, `Preprint`, `Book chapter`), then the citation count with a thousands separator (when available; library records usually do not include citation counts unless looked up separately). Separate the fields with ` · `. Omit any field you do not have rather than guessing it — never print `0` or `N/A`.
+- **Links (library papers)** — Join the available Markdown links with ` · ` in this order:
+  1. `[DOI](https://doi.org/...)` (or if the reference has no DOI: `[arXiv](https://arxiv.org/abs/...)`, `[PubMed](https://pubmed.ncbi.nlm.nih.gov/.../)`, or `[URL](...)`).
+  2. `[View in library](...)` using the `library_url` returned by the Paperpile library tools (`https://app.paperpile.com/my-library/...` or the shared library equivalent).
+  3. `[View PDF](...)` using the viewer link (`https://app.paperpile.com/view/?id=[file_id]`, plus `&library=[library_id]` for shared libraries) when the reference has a main article PDF. Make a `get_references_from_library` call with the citekey if the article PDF status is not known.
+- **Links (external catalog papers)** — A single raw URL on its own line (not a Markdown link): prefer the canonical `https://doi.org/…` URL. An arXiv preprint from the last three months may not have reached the DOI resolver yet; use its `https://arxiv.org/abs/…` URL instead, or a fallback PubMed/publisher URL. Drop the line if there is no URL.
 
 Put `---` before the first entry and after the last. Separators between entries are optional — use them when the list is long enough to need the visual break.
 
@@ -66,23 +74,19 @@ A comment about a paper goes on its own line after the link, as a `-` bullet.
 ```
 ---
 
-**Eleven grand challenges in single-cell data science**
-Lähnemann D, Köster J, Szczurek E ... 14 more ... Schönhuth A, Rahmann S, Schreiber S
-*Genome Biol* · 2020 · Review · 1,098 citations
-[Website] · [View PDF]
+**Eleven grand challenges in single-cell data science**\
+Lähnemann D, Köster J, Szczurek E ... 14 more ... Schönhuth A, Rahmann S, Schreiber S\
+*Genome Biol* · 2020 · Review\
+[DOI](https://doi.org/10.1186/s13059-020-1926-6) · [View in library](https://app.paperpile.com/my-library/Lahnemann2020-sc-p...) · [View PDF](https://app.paperpile.com/view/?id=...)
 
 - Frames the field's open problems; useful as an anchor for anything downstream of scRNA-seq.
 
 ---
 ```
 
-### Note: citation counts
-
-If you are presenting a small number of papers to the user and you don't already have citation counts available, you can make a quick call to `find_papers` with the DOI of each paper in the query_list to get citation counts.
-
 ## Paperpile PDF links
 
-Paperpile can deep-link into the PDF of any reference in the user's library, so a quote or a claim can be checked against the source in one click. Use these links liberally.
+Paperpile can deep-link into the PDF of any reference in the user's library so quotes and claims can be verified in one click. Use these Markdown links liberally — never emit a bare `https://app.paperpile.com/view/...` URL.
 
 ### URL format and parameters
 
@@ -90,176 +94,54 @@ Paperpile can deep-link into the PDF of any reference in the user's library, so 
 https://app.paperpile.com/view/?id=[file_id]&page=[pdf_page]#hl=[encoded quote]
 ```
 
-Parameters:
+- `id` — **required.** The PDF attachment's `file_id` (from a reference's `files` array or `fileId` on a full-text search hit) — **not** the reference ID or citekey. If a paper has no PDF `file_id`, cite its raw `https://doi.org/...` or publisher URL instead.
+- `library` — include only when the paper lives in a shared library.
+- `page` — the page number **within the PDF** (usually a small integer like `2`, never the journal volume page like `2242`; if reading a printed header on a scanned article, subtract the article's first journal page and add 1). Use the same PDF page number in both `&page=` and the link text.
+- `#hl` — the passage to scroll to and highlight, as a **`#` URL fragment** (always last, never a `&` query parameter). Include `#hl` on every verbatim quote (paired with `&page=` when known); omit it when no verbatim quote anchors the link.
 
-- `id` — **required.** The id of the reference's PDF attachment: the `file_id` in a reference's `files` array, or the `fileId` returned alongside a full-text search hit. It is **not** the reference id and **not** the citekey. Without a `file_id` you cannot build one of these links — cite the DOI instead.
-- `library` — only include when the paper lives in a shared library rather than the user's personal one.
-- `page` — the PDF page number. Include it whenever you know it.
-- `#hl` — the passage to highlight, as a **URL fragment**, always last. It is a `#` fragment, not a `&` query parameter. Omit if there's not a
-  quote that directly anchors this link.
+### Encoding `#hl`
 
-### Three link styles
+Paperpile fuzzy-matches `#hl` against the PDF:
 
-Choose between three link styles for Paperpile links: `quote link`, `named section`, or `page number`. Always use Markdown link formatting for Paperpile PDF links.
+- **Match the displayed quote word for word**, keeping at least its **first 5 and last 5 words**. Long quotes may elide the middle with `...`, as long as the verbatim opening and closing words remain intact. Do not paraphrase.
+- **Keep only alphanumeric characters, spaces, and `...`** — strip parentheses and punctuation (`the Bradford assay (Bio-Rad)` → `the%20Bradford%20assay%20Bio-Rad`), except `%` when part of a number (`94%` → `94%25`).
+- **Percent-encode with `encodeURIComponent` semantics**: spaces become `%20` (**never** `+`).
 
-- Quote link: when the output includes quoted text from a source, include a link after the quotation. The anchor text should be a bracketed page number, e.g. "Quote from source text", [p. 12]
-- Named section: when a sentence or paragraph is backed primarily by text within a named section of a paper, but a verbatim quote isn't shown
-  in the main text, use this style. Example: "X, Y and Z facts [Methods, p. 8]".
-- Page number: when a fact is located in or attributable to a specific page, but a named section isn't appropriate, e.g. "The authors used X
-  system [p. 12]".
+### Link styles and when to link
 
+- **Quote link (REQUIRED on every verbatim quote):** place a Markdown link right after the quotation using `[Author Year, p. N]` (or `[p. N]` when the paper is clear from context):
+  - Full attribution: `"We wish to suggest a structure ... considerable biological interest" [Watson and Crick 1953, p. 1](https://app.paperpile.com/view/?id=[file_id]&page=1#hl=We%20wish%20to%20suggest%20a%20structure...considerable%20biological%20interest)`
+  - Same-paper shorthand: `"We wish to suggest a structure" [p. 1](https://app.paperpile.com/view/?id=[file_id]&page=1#hl=We%20wish%20to%20suggest%20a%20structure)`
+- **Named section or page link (HIGHLY ENCOURAGED on unquoted claims):** link statements backed by a specific section, figure, table, or page using `[Methods, p. 8](https://app.paperpile.com/view/?id=[file_id]&page=8)` or `[p. 12](https://app.paperpile.com/view/?id=[file_id]&page=12)`.
+- Users choose Paperpile to make it easy to connect agent output with full-text quotes. Including quotes and deep links is highly encouraged; always look for opportunities to include relevant quotes.
 
-### Highlighting the exact passage
+Before finishing, check your output for unlinked quotes, journal-volume page numbers, or `#hl` fragments containing parentheses, `+`, or missing closing words.
 
-`#hl` opens the PDF scrolled to the passage with it highlighted. Always include this parameter when there's a verbatim quote shown in the main
-text.
+## Tool nuances and traps
 
-- **Pass the full quoted text, matching what you display, word for word.** Paperpile fuzzy-matches the value against the PDF. You MUST include
-the first 5 and last 5 words from the quote in the `hl` value. You MAY omit some of the middle of the quote with a `...`, especially if the
-quote is long.
-- Omit special characters and parentheses from the `hl` value. Keep only the alphanumeric characters; the fuzzy match algorithm will handle
-a few missing or different characters. Example: `the Bradford assay (Bio-Rad)` becomes `the%20Bradford%20assay%20Bio-Rad`.
-- Encode what remains with `encodeURIComponent` semantics: spaces become `%20` (**not** `+`), `,` becomes `%2C`, `%` becomes `%25`.
-- Do not paraphrase. Use only exact text from the source.
-  - Example: `We%20found%20that%2094%25%20of%20the%20tests...lost%20significance%20after%20correction%20for%20multiple%20hypotheses`
-- Always pair `#hl` with `&page=` when you know the page. The page number is what the reader sees in your prose, and it lands them in the right place even if the match fails.
+The MCP schemas document the parameters for `search_library` and `get_text_content`. Watch out for the
+behaviours the schemas alone do not make obvious:
 
-### When to link
-
-- **REQUIRED:** whenever you directly quote a source, attribute the quote with a canonical Paperpile link whose text includes the page within the PDF, and optionally the author-year string if contextually relevant.
-  - Example quote: "We wish to suggest a structure for the salt of deoxyribose nucleic acid" [Watson and Crick 1953, p. 1](https://app.paperpile.com/view/?id=[file_id]&page=1#hl=We%20wish%20to%20suggest%20a%20structure%20for%20the%20salt%20of%20deoxyribose%20nucleic%20acid)
-  - If the source paper is obvious from the context, omit the author-year and use just the page number. Example: "We wish to suggest a structure" [p. 1](https://app.paperpile.com/view/?id=[file_id]&page=1#hl=We%20wish%20to%20suggest%20a%20structure)
-  - Example of a long quote elided in the middle, with both anchors intact: "This structure has novel features … considerable biological interest" [Watson and Crick 1953, p. 1](https://app.paperpile.com/view/?id=[file_id]&page=1#hl=This%20structure%20has%20novel%20features...considerable%20biological%20interest)
-- **HIGHLY ENCOURAGED:** add links for other statements that relate to a specific part of the source text — sections, figures, tables, facts, themes, conclusions. The more links the better, as they help the user jump to the source to verify information.
-- Always review your finished output for quotes that are missing a link, for `#hl` values containing a parenthesis, and for `#hl` values that are missing their closing anchor — every `#hl` must end with the verbatim final words of the passage.
-
-### Link text
-
-Prefer a Markdown link whose text is the author-year, the page number, or a section name — whichever the surrounding prose needs. Never emit a bare Paperpile URL.
-
-- Bad: `https://app.paperpile.com/view/?id=[file_id]`
-- Good: [Watson and Crick 1953, p. 1](https://app.paperpile.com/view/?id=[file_id]&page=1#hl=...)
-- Okay: https://doi.org/10.1234/xyz — raw DOI or publisher links are fine, and are the right fallback when the paper has no PDF in the library.
-
-### Page numbers
-
-Always use the page number **within the PDF**, which is usually a small number, not the page number within the journal or volume, which can be much higher. The same number goes in both the `page` parameter and the link text, so they always agree.
-
-- Bad: p. 2242
-- Good: p. 2
-
-When a full-text tool reports a page number it is already the PDF page. When you read a page number off the printed page of a scanned article, convert it: subtract the article's first journal page and add one.
-
-## search_library in detail
-
-This tool searches three things at once: the reference's own metadata, the text inside its PDF, and any
-highlights or notes on that PDF.
-
-### Writing the query
-
-`q` takes plain words, quoted phrases, and field prefixes.
-
-| Form          | Example                                   | Matches                                 |
-| ------------- | ----------------------------------------- | --------------------------------------- |
-| Plain words   | `substitution rate`                       | Records containing both words, anywhere |
-| Quoted phrase | `"episodic diversifying selection"`       | Those words, in that order              |
-| Field prefix  | `title:codon`, `author:Yang`, `year:2000` | That field only                         |
-| PDF text only | `pdf:"maximum likelihood"`                | The body text of the PDF                |
-| Exclusion     | `not:review`                              | Drops records containing the word       |
-
-The prefixes are `title:`, `author:`, `abstract:`, `journal:`, `year:`, `publisher:` and `pdf:`. There
-are no others. An invented prefix — `note:`, `keyword:`, `doi:` — is not an error; it simply matches
-nothing at all, which looks exactly like an empty library. If a query returns zero results, check that
-every prefix in it is on that list before concluding anything.
-
-`not:` is blunter than it looks. It excludes a paper if the word appears _anywhere_ in the record,
-including deep inside the PDF, not just in the field you were narrowing. `title:codon not:substitution`
-returns nothing in a library full of codon papers, because every one of them says "substitution"
-somewhere on page four. Use `not:` on words that would only ever appear in the metadata, and check the
-result count before trusting it.
-
-Pass up to five separate queries as an array and they run in parallel, with results grouped in the
-order you gave them. This is the single biggest improvement you can make to a vague request — see the
-strategies below.
-
-### Other search_library tool parameters
-
-- **`output_format`** selects `MARKDOWN` (default, reference cards with all returned matches), `MINIMAL`
-  (one line per match, with citekey and location but no file ID), or `JSON` (citation metadata grouped
-  with structured matches). Use `JSON` when you need exact file or annotation identifiers.
-- **`search_full_text: false`** turns off PDF text and annotations, leaving only the reference details.
-  This is the fix for a query that drags in every paper merely mentioning the term in passing. Remove
-  any `pdf:` clause at the same time — the combination is rejected outright, not ignored.
-- **`folder_id`** or **`label_id`** narrows to a collection. One or the other, never both. Get the id
-  from `get_collections_from_library`, and resolve it every single time: a folder _name_ passed here is
-  not rejected, it just matches nothing.
-- **`limit`** and **`offset`** page through results, and count _papers_, not matching passages. They
-  only work with a single query — passing them alongside an array of queries is rejected.
-- **`count`** decides whether you get a total: `"skip"` (the default, no total), `"include"` (results
-  and total), `"only"` (the total alone). Use `"only"` when the question is "how many of my papers
-  mention X" — it is far cheaper than fetching them.
-- **`include_trashed`** brings back deleted references. Leave it off unless the user is hunting for
-  something they think they deleted.
-
-### Reading the results
-
-One paper can have several matches: its metadata, passages from its PDF, and highlights or notes.
-The default `MARKDOWN` output groups them under one citation card per reference. `MINIMAL` has one line
-per match, so the same citekey can occur more than once; deduplicate citekeys before counting papers.
-
-In `JSON`, each query returns `data: [{ reference, matches }]`. `reference.id` identifies the paper;
-the reference includes its citekey, canonical title, abbreviated authors, journal, publication date
-(`published`), type and available link identifiers. Attachments use the standard `files` objects,
-including their `id`, `name` and `primary` flag. Highlighted fields belong to `matches`, not to that citation metadata.
-An array of queries returns `{ results: [...] }` in input order. Result fields are camelCase,
-unlike the snake_case parameters going in.
-
-Each match has a `resultType`:
-
-- **`reference_metadata`** — matched on title, authors, year, journal or abstract. `matchedFields` says
-  which. Carries the title, authors, year, journal and abstract.
-- **`fulltext`** — matched inside the PDF. Carries `snippet`, `fileId`, `pageNumber`, and `charOffsets`.
-- **`pdf_annotation`** — matched in one of the user's own highlights or notes, plus an `annotationId`.
-  These are worth calling out when you find them: the user already marked that passage as important.
-
-`total` is the number of matching papers across all pages and only appears when `count` asks for it.
-`resultCount` counts returned matches; `referenceCount` counts distinct references returned on this
-page. A count-only response has a total but no matches — it does not mean nothing matched.
-
-Matched words come back wrapped in `**` inside the text. Strip that before quoting anything.
-
-`fileId`, `pageNumber` and `charOffsets` can be handed straight to `get_text_content` to read the
-surrounding context. Once you have a file ID, page number, and quoted text in hand, you can pass to
-`highlight_text` to mark the passage permanently. Or, create a Paperpile link so the user can click
-through to that exact spot.
-
-## get_text_content in detail
-
-When searching a user's library, `get_text_content` can be useful to extract the text surrounding a search
-result to better understand the context. Or, if you've found a matching paper or section that needs reading
-in more detail, you can fetch a longer stretch of text for deep analysis.
-
-Name the paper by `citekey` (or `reference_id`) to extract from the main PDF; `file_id` picks a specific
-attachment.
-
-`ranges` accepts up to 50 ranges from a given file:
-
-- `{ "page": 4, "start": 100, "end": 500 }` — page-local UTF-8 bytes, start inclusive/end exclusive.
-- `{ "page": 4 }` — the whole page.
-- `{ "page_start": 4, "page_end": 9 }` — fetches pages 4 to 9, inclusive (six total pages of text).
-- `{ "page_start": 1, "page_end": 2, "start": 3000, "end": 550 }` — page 1 from byte 3000 onward and the first 550 bytes of page 2.
-
-Omit `ranges` to read all available pages. `start` must be zero or more; a negative `end` counts back from that page's end.
-
-For a `fulltext` search hit, pass its `fileId` as `file_id`, `pageNumber` as `page`, and `charOffsets`
-as `start`/`end`. Widen with `Math.max(0, start - context)`: a negative `start` is rejected. For missing offsets or annotation hits, fetch the whole page.
-
-Text is normalized for search, so accents and ligatures may differ from the PDF. These byte offsets
-belong to this extraction and file; use page numbers/passages for citations. Missing extraction
-returns an error unless the host has a compatible fallback. Reading several files takes separate calls.
-
-For papers with no PDF attached, and for downloading PDFs to disk in bulk, see the
-`auto-highlight-papers` skill.
+- **Only the 7 documented `q` prefixes exist** (`title:`, `author:`, `abstract:`, `journal:`, `year:`,
+  `publisher:`, `pdf:`). An invented prefix (`note:`, `keyword:`, `doi:`) is not an error — it silently
+  matches nothing, which looks identical to an empty library. If a query returns zero results, check
+  every prefix before concluding anything.
+- **`not:` excludes matches anywhere in the record, including the PDF body.** `title:codon not:substitution`
+  returns nothing in a library of codon papers because every PDF mentions "substitution" somewhere
+  inside. Reserve `not:` for metadata-only words, or pair it with `search_full_text: false` (dropping
+  any `pdf:` clause at the same time, since `search_full_text: false` + `pdf:` is rejected).
+- **Resolve folder and label IDs every time.** Passing a collection *name* to `folder_id` or `label_id`
+  is not rejected; it silently matches nothing. Look up the ID via `get_collections_from_library` first.
+- **Use `count: "only"` for "how many of my papers mention X".** It is far cheaper than fetching records;
+  note that a count-only response returns `total` with no matches.
+- **Strip `**` highlight markup** from matched snippets before quoting text or encoding `#hl` links.
+- **Deduplicate citekeys in `MINIMAL` output**, which emits one line per match rather than per paper.
+  Use `JSON` when you need exact `fileId`, `pageNumber`, `charOffsets`, or `annotationId` values to pass
+  into `get_text_content` or `highlight_text`.
+- **Call out `pdf_annotation` hits.** They match comments on the user's own highlights or notes, which
+  means the user already flagged that passage as important.
+- **Missing or bulk PDFs.** For references with no PDF attached (after trying `find_pdfs_for_references`)
+  or when downloading PDFs to disk in bulk, see the `auto-highlight-papers` skill.
 
 ## Search strategy
 
@@ -287,6 +169,8 @@ This is the move that makes the whole skill work, and it is worth doing in this 
    tell you _which_ paper and _which_ page, not enough to answer anything.
 2. **`get_text_content`** then reads the surrounding context or full pages, so you can see the claim in context,
    quote it accurately, and check that it says what the fragment suggested.
+3. When the answer depends on a table, figure or unclear layout, use **`get_page_images`** to inspect
+   those PDF pages. It can also read scanned pages that have no extracted text; cite visual evidence by page.
 
 Search finds a narrow match; reading confirms in wider context. `get_text_content` takes up to 50 ranges
 per tool call, so you can parallelize extraction from multiple search results at once.
@@ -383,7 +267,9 @@ Unless the user has already said what happens next, offer whichever of these fit
    into a short piece on how the ideas connect.
 3. **Build a table** — the `extract-paper-data` skill, when the question turned out to have one answer
    per paper worth lining up side by side.
-4. **Find what is missing** — the `find-papers` skill, to search the literature for work the library
+4. **Inspect or extract figures** — the `analyze-paper-figures` skill, when key evidence lives in plots,
+   multi-panel figures, or visual comparisons across papers.
+5. **Find what is missing** — the `find-papers` skill, to search the literature for work the library
    does not have, and save it.
 
 ## Appendix: subagent prompt
@@ -405,6 +291,7 @@ How to work:
 - Use `search_library` with a `pdf:` term to locate the relevant passages, then `get_text_content` to
   read the pages around them. Read the section the question lives in — a question about method is
   answered by the methods section — rather than the whole paper.
+- Use `get_page_images` when tables, figures or unclear page layout are needed to answer the question; cite the relevant PDF page.
 - If the paper has no PDF, say so and answer from the abstract if you can, marking it clearly as an
   abstract-only answer.
 - Quote the paper rather than paraphrasing wherever the exact wording carries the claim.
@@ -432,3 +319,7 @@ to judge the answer.]
 ```
 
 <End: subagent prompt>
+
+## Feedback
+
+We welcome feedback on Paperpile's tools and skills. To report a bug, friction in a workflow, a feature request, or something that worked well, use the `send_paperpile_feedback` tool — or humans can email support@paperpile.com directly.

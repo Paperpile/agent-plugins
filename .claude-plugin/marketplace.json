@@ -10,7 +10,7 @@
       "name": "paperpile",
       "source": "./claude-code",
       "description": "Search the academic literature, save papers to your Paperpile library, read and annotate their full text, and keep the library organised.",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "category": "science"
     }
   ]

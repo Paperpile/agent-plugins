@@ -1,4 +1,21 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "paperpile",
-  "description": "Search the academic literature, save papers to your Paperpile library, read and annotate their full text, and keep the library organised."
+  "displayName": "Paperpile",
+  "version": "0.3.0",
+  "description": "Search the academic literature, save papers to your Paperpile library, read and annotate their full text, and keep the library organised.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Give me an overview of how I can use Paperpile to find, organize, and analyze papers for my research.",
+    "Compare the methods and key findings across the three most recently added papers in my library.",
+    "Can you find a few papers published recently that might be interesting to me, based on my library or research field?"
+  ],
+  "author": {
+    "name": "Paperpile",
+    "email": "support@paperpile.com",
+    "url": "https://paperpile.com"
+  },
+  "homepage": "https://paperpile.com",
+  "repository": "https://github.com/Paperpile/agent-plugins/tree/main/antigravity",
+  "keywords": ["paperpile", "research", "literature", "papers", "citations", "science"]
 }

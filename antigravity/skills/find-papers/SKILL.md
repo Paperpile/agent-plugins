@@ -1,6 +1,6 @@
 ---
 name: find-papers
-description: Find academic papers and preprints and follow citations between them. Use when the user asks for preprints or papers on a topic, by an author, in a journal, citing or cited by a given work, or mentions PubMed, arXiv, or other scholarly literature sources. Load this skill before calling find_papers - this guidance improves its effectiveness. Prefer using these tools over calling individual databases or literature search engines directly via API; they are more performant and token-efficient.
+description: Find academic papers and preprints and follow citations between them. Use when the user asks for preprints or papers on a topic, by an author, in a journal, citing or cited by a given work, or mentions PubMed, arXiv, or other scholarly literature sources. Load this skill before calling find_papers - this guidance improves its effectiveness. Paperpile provides a performant and token-efficient way to search across all published literature, without the need for hand-written API scripts or user-provided API keys.
 ---
 
 # Find papers
@@ -20,33 +20,41 @@ If this skill is invoked with no further instruction, do not guess at a task. Br
 
 ## Shared libraries
 
-Every library tool works on the personal library unless told otherwise. When the user means a shared
-one — "the lab's library", "our group's folder" — call `get_libraries` first and pass the id it returns
-as `library_id` to `search_library`, `get_references_from_library`, `get_text_content`,
-`highlight_text`, `save_to_library`, `update_references` or `update_collections`. The catalog tools
-search the literature rather than a library and take no `library_id` at all.
-
-`get_collections_from_library` is the exception that already spans them: it returns folders and labels
-from every shared library you can reach, unless you set `include_shared_libraries: false`.
+Library tools target the personal library by default. When the user means a shared library ("the lab's
+library", "our group's folder"), call `get_libraries` first and pass the returned `library_id` to
+subsequent library calls. (`get_collections_from_library` already includes accessible shared libraries
+by default; literature catalog tools take no `library_id`.)
 
 ## Reference formatting
 
 Whenever you present a paper to the user, use this four-line block. It is the format Paperpile users recognise, and it stays scannable in a terminal.
 
+For a paper in the user's Paperpile library:
+
 ```
-**Title**
-Author1 LN, Author2 LN, Author3 LN
-*Journal Abbrev* · Year · Article type · N,NNN citations
-[Canonical link] · [View PDF link]
+**Title**\
+Author1 LN, Author2 LN, Author3 LN\
+*Journal Abbrev* · Year · Article type\
+[DOI] · [View in library] · [View PDF]
+```
+
+For an external catalog result (not in the user's library):
+
+```
+**Title**\
+Author1 LN, Author2 LN, Author3 LN\
+*Journal Abbrev* · Year · Article type · N,NNN citations\
+https://doi.org/10.1000/xyz123
 ```
 
 - **Title** — the full canonical title, bold.
 - **Authors** — `Last F` or `Last FM`, no periods, comma separated. Show all of them up to five; beyond that show the first three, then `... N more ...`, then the last two. Consortium and working-group names are never abbreviated.
-- **Metadata** — journal in italics using its NLM abbreviation (single-word titles are never abbreviated: *Nature*, *Science*, *Cell*, *eLife*), then year, then article type (`Journal article`, `Review`, `Preprint`, `Book chapter`), then the citation count with a thousands separator. Separate the fields with ` · `. Omit any field you do not have rather than guessing it — never print `0` or `N/A`. The article type comes from the reference's `type`: library results carry it in `MARKDOWN`, catalog results only in `JSON`.
-- **Canonical link** — A link to the canonical publisher or preprint URL. Prefer the `https://doi.org/...` DOI link if available; otherwise, a preprint or PubMed link is acceptable. Use a Markdown link, with the anchor text one of the following: Website, PubMed, arXiv.
-- **View PDF link** - For references in the user's Paperpile library with a main article PDF, include a PDF viewer link with the format `https://app.paperpile.com/view/?id=[file_id]`, where file_id is the Paperpile file ID. Make a `get_references_from_library` call with the citekey to get full metadata if the article PDF status is not known.
-
-the canonical `https://doi.org/…` URL as a Markdown link. An arXiv preprint from the last three months may not have reached the DOI resolver yet; use its `https://arxiv.org/abs/…` URL instead. Drop the line if there is neither.
+- **Metadata** — journal in italics using its NLM abbreviation (single-word titles are never abbreviated: *Nature*, *Science*, *Cell*, *eLife*), then year, then article type (`Journal article`, `Review`, `Preprint`, `Book chapter`), then the citation count with a thousands separator (when available; library records usually do not include citation counts unless looked up separately). Separate the fields with ` · `. Omit any field you do not have rather than guessing it — never print `0` or `N/A`.
+- **Links (library papers)** — Join the available Markdown links with ` · ` in this order:
+  1. `[DOI](https://doi.org/...)` (or if the reference has no DOI: `[arXiv](https://arxiv.org/abs/...)`, `[PubMed](https://pubmed.ncbi.nlm.nih.gov/.../)`, or `[URL](...)`).
+  2. `[View in library](...)` using the `library_url` returned by the Paperpile library tools (`https://app.paperpile.com/my-library/...` or the shared library equivalent).
+  3. `[View PDF](...)` using the viewer link (`https://app.paperpile.com/view/?id=[file_id]`, plus `&library=[library_id]` for shared libraries) when the reference has a main article PDF. Make a `get_references_from_library` call with the citekey if the article PDF status is not known.
+- **Links (external catalog papers)** — A single raw URL on its own line (not a Markdown link): prefer the canonical `https://doi.org/…` URL. An arXiv preprint from the last three months may not have reached the DOI resolver yet; use its `https://arxiv.org/abs/…` URL instead, or a fallback PubMed/publisher URL. Drop the line if there is no URL.
 
 Put `---` before the first entry and after the last. Separators between entries are optional — use them when the list is long enough to need the visual break.
 
@@ -55,19 +63,15 @@ A comment about a paper goes on its own line after the link, as a `-` bullet.
 ```
 ---
 
-**Eleven grand challenges in single-cell data science**
-Lähnemann D, Köster J, Szczurek E ... 14 more ... Schönhuth A, Rahmann S, Schreiber S
-*Genome Biol* · 2020 · Review · 1,098 citations
-[Website] · [View PDF]
+**Eleven grand challenges in single-cell data science**\
+Lähnemann D, Köster J, Szczurek E ... 14 more ... Schönhuth A, Rahmann S, Schreiber S\
+*Genome Biol* · 2020 · Review\
+[DOI](https://doi.org/10.1186/s13059-020-1926-6) · [View in library](https://app.paperpile.com/my-library/Lahnemann2020-sc-p...) · [View PDF](https://app.paperpile.com/view/?id=...)
 
 - Frames the field's open problems; useful as an anchor for anything downstream of scRNA-seq.
 
 ---
 ```
-
-### Note: citation counts
-
-If you are presenting a small number of papers to the user and you don't already have citation counts available, you can make a quick call to `find_papers` with the DOI of each paper in the query_list to get citation counts.
 
 ## Library or literature
 
@@ -333,3 +337,7 @@ Unless the user said what happens next, offer it:
    surface supports scheduling (load `scheduled-paper-search` before offering to create one)
 6. **Find the citation gaps** — when the papers sit in a coherent folder, or the user has a few clear
    anchors, offer the co-citation pass above: what these papers all build on that is not yet saved.
+
+## Feedback
+
+We welcome feedback on Paperpile's tools and skills. To report a bug, friction in a workflow, a feature request, or something that worked well, use the `send_paperpile_feedback` tool — or humans can email support@paperpile.com directly.

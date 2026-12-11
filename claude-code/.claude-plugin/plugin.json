@@ -1,6 +1,6 @@
 {
   "name": "paperpile",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Search the academic literature, save papers to your Paperpile library, read and annotate their full text, and keep the library organised.",
   "homepage": "https://paperpile.com",
   "author": { "name": "Paperpile" },
